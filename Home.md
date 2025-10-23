@@ -1,147 +1,138 @@
-# Esquema E/R — Base de datos de Carreteras del País
+# Mapa conceptual — Arquitectura de Información (AI)
+*Fecha:* 2025-10-23
 
-## 1) Objetivo
-Modelar una base de datos que gestione **todas las carreteras**, sus **categorías**, sus **tramos**, el paso de los tramos por **comunas** y los casos en que un **tramo es inicio o final** de una carretera, incluyendo si **confluye** en otra carretera (y el punto exacto de dicha confluencia).
-
----
-
-## 2) Entidades principales (con atributos sugeridos)
-
-- **CATEGORIA**
-  - `id_categoria` *(PK)*
-  - `nombre_categoria` *(p. ej., local, comercial, regional, nacional, autovía, etc.)*
-
-- **CARRETERA**
-  - `id_carretera` *(PK)*
-  - `nombre`
-  - `id_categoria` *(FK → CATEGORIA)*
-  - `longitud_total_km` *(opcional)*
-  - `codigo` *(opcional, sigla o identificación oficial)*
-
-- **TRAMO**
-  - `id_tramo` *(PK)*
-  - `id_carretera` *(FK → CARRETERA)*
-  - `km_inicio` *(inicio del tramo en la carretera)*
-  - `km_fin` *(fin del tramo en la carretera)*
-  - `es_inicio` *(boolean)*
-  - `es_fin` *(boolean)*
-  - `tipo_fin` *(ENUM: {`CONCLUYE`, `CONFLUYE`, `NINGUNO`})*
-
-- **COMUNA**
-  - `id_comuna` *(PK)*
-  - `nombre`
-  - `municipio` *(opcional)*
-  - `region` *(opcional)*
-
-- **TRAMO_COMUNA** *(entidad asociativa N:M)*
-  - `id_tramo` *(FK → TRAMO)*
-  - `id_comuna` *(FK → COMUNA)*
-  - `km_en_comuna_inicio` *(km de la carretera donde el tramo entra a la comuna)*
-  - `km_en_comuna_fin` *(km de la carretera donde el tramo sale de la comuna)*
-  - *(PK compuesta: `id_tramo`, `id_comuna`)*
-
-- **CONFLUENCIA** *(para tramos que finalizan confluyendo en otra carretera)*
-  - `id_confluencia` *(PK)*
-  - `id_tramo` *(FK → TRAMO)*
-  - `id_carretera_destino` *(FK → CARRETERA)*
-  - `id_tramo_destino` *(FK → TRAMO, opcional cuando se conoce el tramo destino exacto)*
-  - `id_comuna_destino` *(FK → COMUNA, opcional)*
-  - `km_destino` *(km de la carretera destino donde ocurre la confluencia, opcional)*
-
-> **Notas de modelado**  
-> - Un **tramo pertenece siempre a una única carretera** y **no puede cambiar de carretera** (integridad referencial + restricción de negocio).  
-> - El **paso por comunas** es **N:M** y guarda los **km de inicio y fin** en cada comuna para mantener trazabilidad y facilitar consultas espaciales/buscadas por jurisdicción.  
-> - En **finales de carretera**: `tipo_fin = CONCLUYE` registra un fin físico; `tipo_fin = CONFLUYE` habilita la tabla **CONFLUENCIA** para documentar el destino.
+Este documento presenta un **mapa conceptual** (en Mermaid) y una **descripción escrita** que definen integralmente la **Arquitectura de Información (AI)** como disciplina, conforme a los conceptos desarrollados en clase: su **propósito**, **alcance en AE/AS**, **componentes clave**, **procesos**, **marcos y artefactos**, y su **orientación a valor** (Data→Value).
 
 ---
 
-## 3) Relaciones principales (cardinalidades)
-
-- **CATEGORIA 1 — N CARRETERA**: una categoría clasifica muchas carreteras.  
-- **CARRETERA 1 — N TRAMO**: una carretera posee varios tramos; cada tramo es de **exactamente una** carretera.  
-- **TRAMO N — M COMUNA** *(vía TRAMO_COMUNA)*: un tramo puede pasar por múltiples comunas y una comuna puede contener tramos de múltiples carreteras.  
-- **TRAMO 1 — 0..1 CONFLUENCIA**: aplica **solo** si `tipo_fin = CONFLUYE`; si `CONCLUYE`, no hay registro en CONFLUENCIA.
-
----
-
-## 4) Diagrama E/R (Mermaid)
+## 1) Mapa conceptual (Mermaid — *mindmap*)
+> Si tu visor no soporta `mindmap`, usa el diagrama alternativo del apartado 2.
 
 ```mermaid
-erDiagram
-    CATEGORIA {
-        int id_categoria PK
-        string nombre_categoria
-    }
-
-    CARRETERA {
-        int id_carretera PK
-        string nombre
-        int id_categoria FK
-        float longitud_total_km
-        string codigo
-    }
-
-    TRAMO {
-        int id_tramo PK
-        int id_carretera FK
-        float km_inicio
-        float km_fin
-        boolean es_inicio
-        boolean es_fin
-        string tipo_fin
-    }
-
-    COMUNA {
-        int id_comuna PK
-        string nombre
-        string municipio
-        string region
-    }
-
-    TRAMO_COMUNA {
-        int id_tramo FK
-        int id_comuna FK
-        float km_en_comuna_inicio
-        float km_en_comuna_fin
-    }
-
-    CONFLUENCIA {
-        int id_confluencia PK
-        int id_tramo FK
-        int id_carretera_destino FK
-        int id_tramo_destino FK
-        int id_comuna_destino FK
-        float km_destino
-    }
-
-    CATEGORIA ||--o{ CARRETERA : clasifica
-    CARRETERA ||--o{ TRAMO : se_divide_en
-    TRAMO ||--o{ TRAMO_COMUNA : atraviesa
-    COMUNA ||--o{ TRAMO_COMUNA : contiene
-    TRAMO ||--o| CONFLUENCIA : finaliza_confluyendo
-    CARRETERA ||--o{ CONFLUENCIA : carretera_destino
-    TRAMO ||--o{ CONFLUENCIA : tramo_destino
-    COMUNA ||--o{ CONFLUENCIA : comuna_destino
+mindmap
+  root((Arquitectura de Información — AI))
+    "Rol y propósito"
+      "Conectar estrategia de negocio con datos"
+      "Definir qué datos, para quién y para qué (valor)"
+      "Alinear analítica y operación (Data→Value)"
+    "Ubicación en AE/AS"
+      "Capa de Información (en AE)"
+      "Integración con Arquitectura de Solución (AS) y Empresarial (AE)"
+      "Interoperabilidad entre dominios"
+    "Modelo unificado de datos (AUD)"
+      "Capas: Fuentes → Ingesta/Integración → Curación/Persistencia → Acceso/Serving → Consumo"
+      "Transversales: Gobierno, Seguridad, Metadatos, Calidad, Linaje"
+      "Transiciones por valor/costo (roadmap)"
+    "Modelamiento"
+      "Relacional (E/R, normalización, FKs)"
+      "Dimensional (hechos/dimensiones, desnormalización controlada)"
+      "Vocabularios y canónicos (MDM, modelos semánticos)"
+    "Gobierno de datos"
+      "Políticas, roles, responsables (RACI)"
+      "Calidad, metadatos, catalogación, linaje"
+      "Privacidad, cumplimiento, ética"
+    "Acceso y exposición"
+      "Servicios/APIs de datos (modelos canónicos)"
+      "Capas semánticas para BI y autoservicio"
+      "Datos listos para IA/ML (features, datasets certificados)"
+    "Procesos"
+      "Descubrimiento y priorización de casos de uso"
+      "Diseño lógico/físico, particionamiento/índices"
+      "Estandarización, versionamiento, monitoreo"
+    "Ejecución y operación"
+      "Plataforma (lake/warehouse/lakehouse)"
+      "Pipelines batch/streaming"
+      "Observabilidad y confiabilidad"
+    "Valor y métricas"
+      "KPIs de disponibilidad, calidad y adopción"
+      "Impacto en resultados (costos, ingresos, riesgo)"
+      "Ciclo de mejora continua"
 ```
 
-> **Lectura del diagrama**  
-> - `TRAMO ||--o| CONFLUENCIA` indica que **un tramo puede tener a lo sumo una** confluencia (solo si `tipo_fin = CONFLUYE`).  
-> - Las marcas `?` en relaciones de **CONFLUENCIA** hacia `TRAMO` y `COMUNA` señalan **opcionalidad** (se almacena cuando se conoce).  
-> - `TRAMO_COMUNA` modela la intersección N:M incluyendo **km de entrada/salida** del tramo en la comuna.
+---
+
+## 2) Diagrama alternativo (Mermaid — *flowchart*)
+> Úsalo si tu plataforma no soporta `mindmap`.
+
+```mermaid
+flowchart TB
+  A[Arquitectura de Información — AI] --> B[Rol y propósito]
+  A --> C[Ubicación en AE/AS]
+  A --> D[Modelo Unificado de Datos (AUD)]
+  A --> E[Modelamiento]
+  A --> F[Gobierno de datos]
+  A --> G[Acceso y exposición]
+  A --> H[Procesos]
+  A --> I[Ejecución y operación]
+  A --> J[Valor y métricas]
+
+  B --> B1[Conectar estrategia con datos]
+  B --> B2[Para quién/para qué — valor]
+  B --> B3[Alinear analítica y operación]
+
+  C --> C1[Capa de Información en AE]
+  C --> C2[Integración AI↔AS/AE]
+  C --> C3[Interoperabilidad]
+
+  D --> D1[Fuentes → Ingesta → Curación → Acceso → Consumo]
+  D --> D2[Transversales: Gobierno/Seguridad/Metadatos/Calidad/Linaje]
+  D --> D3[Roadmap de transiciones por valor/costo]
+
+  E --> E1[Relacional (E/R, normalización, FKs)]
+  E --> E2[Dimensional (hechos/dimensiones)]
+  E --> E3[Vocabularios, canónicos, MDM]
+
+  F --> F1[Políticas y roles (RACI)]
+  F --> F2[Calidad, catálogo, linaje]
+  F --> F3[Privacidad y cumplimiento]
+
+  G --> G1[APIs de datos (modelos canónicos)]
+  G --> G2[Capa semántica BI, autoservicio]
+  G --> G3[Datasets/Features para IA/ML]
+
+  H --> H1[Descubrimiento y priorización]
+  H --> H2[Diseño lógico/físico, índices]
+  H --> H3[Estandarización y versionamiento]
+
+  I --> I1[Plataforma: lake/warehouse/lakehouse]
+  I --> I2[Pipelines batch/streaming]
+  I --> I3[Observabilidad y confiabilidad]
+
+  J --> J1[KPIs de calidad/adopción]
+  J --> J2[Impacto en costos/ingresos/riesgo]
+  J --> J3[Mejora continua]
+```
 
 ---
 
-## 5) Reglas e integridad (resumen)
+## 3) Definición integral (descripción escrita)
 
-1. **Pertenencia única de tramo**: `TRAMO.id_carretera` **no cambia** una vez creado (enforcement vía gobernanza/proceso + historización si se requieren cambios administrativos).  
-2. **Dominio de `tipo_fin`**: `{CONCLUYE, CONFLUYE, NINGUNO}`. Si `CONFLUYE`, debe existir una fila en **CONFLUENCIA** para ese `id_tramo`.  
-3. **Consistencia de km**: `0 ≤ km_inicio < km_fin ≤ CARRETERA.longitud_total_km` (si se carga). En `TRAMO_COMUNA`, validar `km_inicio ≤ km_en_comuna_inicio < km_en_comuna_fin ≤ km_fin`.  
-4. **Cobertura espacial** (opcional): `TRAMO_COMUNA` debe cubrir la totalidad del tramo cuando se suman los segmentos por comuna (si se requiere control de completitud).
+**Arquitectura de Información (AI)** es la disciplina que **orquesta la forma en que una organización define, produce, integra, gobierna, protege y consume sus datos** para materializar **objetivos de negocio y capacidades analíticas/operacionales**.  
+Su alcance cubre:
+- El **modelo unificado de datos (AUD)** que organiza el ciclo **Fuentes → Ingesta/Integración → Curación/Persistencia → Acceso/Serving → Consumo**, con **gobierno, seguridad, metadatos, calidad y linaje** como ejes transversales.
+- El **modelamiento** en sus dos vertientes: **relacional** (E/R, normalización, claves y restricciones) para la operación y **dimensional** (hechos/dimensiones, desnormalización controlada) para la analítica de alto desempeño.
+- La **integración con AE/AS**: AI habilita la **interoperabilidad** entre dominios y soluciones, define **modelos canónicos** y **APIs de datos**, y se alinea con la **Estrategia y Arquitectura Empresarial**.
+- El **gobierno de datos**: establece **políticas, roles y responsabilidades (RACI)**, marcos de **calidad**, **catalogación y linaje**, y salvaguardas de **privacidad** y **cumplimiento**.
+- La **exposición y consumo**: provee **servicios de datos**, **capas semánticas** para BI/autoservicio y **datasets/feature stores** preparados para IA/ML.
+- La **operación y mejora continua**: define plataformas (data lake/warehouse/lakehouse), **pipelines batch/streaming**, **observabilidad** y **métricas de valor** (disponibilidad, calidad, adopción, impacto en costos/ingresos/riesgo).
+
+En conjunto, AI **conecta estrategia con datos y tecnología** para acelerar el ciclo **Data→Value**, priorizando **transiciones** y **entregables iterativos** que maximizan el beneficio al negocio bajo criterios de costo, riesgo y tiempo.
 
 ---
 
-## 6) Consultas típicas habilitadas
+## 4) Artefactos típicos y entregables
+- **Mapa/AUD** por dominios, con catálogo y linaje.
+- **Modelos lógicos y físicos** (relacional/dimensional) con convenciones de nomenclatura.
+- **Contratos y APIs de datos** basados en modelos canónicos.
+- **Políticas y tableros de calidad**; definiciones de DQ checks y SLAs.
+- **Roadmap de transiciones** enfocado en casos de uso priorizados y métricas de valor.
 
-- **Confluencias por categoría de carretera destino**: listar tramos cuyo `tipo_fin = CONFLUYE`, con `CATEGORIA.nombre_categoria` de la carretera destino.  
-- **Mapa administrativo**: para una carretera dada, obtener todos sus tramos y las comunas atravesadas con `km_en_comuna_inicio` y `km_en_comuna_fin`.  
-- **Validación de límites**: detectar tramos cuyo `km_fin - km_inicio` sea anómalo o que no estén totalmente cubiertos por `TRAMO_COMUNA` si se exige cobertura.
+---
+
+## 5) Cómo leer el mapa
+- **Nodos principales**: grandes responsabilidades de AI.
+- **Hojas**: prácticas concretas, artefactos y decisiones.
+- **Flechas/capas**: muestran el flujo de datos y la relación AI↔AE/AS.
+- **Transversales**: gobierno, seguridad, metadatos, calidad y linaje aplican a todas las capas.
+
+---
