@@ -88,7 +88,7 @@ erDiagram
         float km_fin
         boolean es_inicio
         boolean es_fin
-        string tipo_fin  %% ENUM: CONCLUYE | CONFLUYE | NINGUNO
+        string tipo_fin
     }
 
     COMUNA {
@@ -103,7 +103,6 @@ erDiagram
         int id_comuna FK
         float km_en_comuna_inicio
         float km_en_comuna_fin
-        %% PK compuesta: (id_tramo, id_comuna)
     }
 
     CONFLUENCIA {
@@ -115,15 +114,14 @@ erDiagram
         float km_destino
     }
 
-    %% Relaciones y cardinalidades
     CATEGORIA ||--o{ CARRETERA : clasifica
-    CARRETERA ||--o{ TRAMO : "se_divide_en"
-    TRAMO ||--o{ TRAMO_COMUNA : "atraviesa"
-    COMUNA ||--o{ TRAMO_COMUNA : "contiene"
-    TRAMO ||--o| CONFLUENCIA : "finaliza_confluyendo"
-    CARRETERA ||--o{ CONFLUENCIA : "carretera_destino"
-    TRAMO ||--o{ CONFLUENCIA : "tramo_destino?"
-    COMUNA ||--o{ CONFLUENCIA : "comuna_destino?"
+    CARRETERA ||--o{ TRAMO : se_divide_en
+    TRAMO ||--o{ TRAMO_COMUNA : atraviesa
+    COMUNA ||--o{ TRAMO_COMUNA : contiene
+    TRAMO ||--o| CONFLUENCIA : finaliza_confluyendo
+    CARRETERA ||--o{ CONFLUENCIA : carretera_destino
+    TRAMO ||--o{ CONFLUENCIA : tramo_destino
+    COMUNA ||--o{ CONFLUENCIA : comuna_destino
 ```
 
 > **Lectura del diagrama**  
