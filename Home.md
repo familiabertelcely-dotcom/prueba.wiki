@@ -1,5 +1,5 @@
 # Solución al Laboratorio – Arquitectura de Información
-*Fecha de entrega:* 2025-10-22
+*Fecha de entrega:* 2025-10-23
 
 > **Fuentes permitidas:** Documentos oficiales de la asignatura ARTI-4202 (Modelamiento de datos relacional y dimensional, AUD, integración AS/AE) y las notas de clase. Todas las respuestas se basan **exclusivamente** en estos materiales.
 
@@ -115,16 +115,178 @@ erDiagram
 
 ---
 
-## Pregunta 8 – (Opciones) Selección conceptual
-> *Nota:* El enunciado muestra “Pregunta 8 opciones” sin el detalle en el extracto disponible. En coherencia con el temario (MD relacional/dimensional y AUD), las opciones típicas contrastan características **relacional vs dimensional** o **tipos de despliegue de gobierno**. Si se requiere marcar alternativas específicas, incluir aquí las opciones textuales originales para responderlas de forma categórica.
+## Pregunta 8 – Diseño del Modelo Dimensional a partir del modelo relacional
+**Tablas operacionales (resumen):** ventas, detalle_venta, productos, categorías, marcas, proveedores, clientes, tiendas, promociones, canales.  
+**Objetivo:** identificar **tabla(s) de hechos** y **dimensiones** que permitan responder: márgenes por región, ventas por canal/mes, efectividad de promociones, puntos de venta bajo el promedio, y segmentos de clientes por canal/categoría.  
+*Soporte del enunciado:* fileciteturn4file3L27-L41 fileciteturn4file3L141-L151
 
-**Referencia general de soporte conceptual:** niveles y propósito de modelos (conceptual/lógico/físico) y su evolución en el tiempo. fileciteturn4file12L14-L30 fileciteturn4file16L34-L61
+### 8.1 Granularidad recomendada
+- **Hecho a nivel de detalle de venta** (una fila por *producto* vendido en una *venta*): máxima granularidad para analizar cantidades, ingresos, costos y márgenes por **producto/tienda/canal/fecha/promoción**.  
+- **Hecho a nivel cabecera de venta** (opcional): para métricas agregadas por venta, útil para KPIs de ticket promedio o número de ventas.  
+Este enfoque refleja lo visto en clase: elegir la granularidad del **proceso de negocio** y sacrificar normalización para acelerar analítica (modelo dimensional). fileciteturn4file2L36-L49 fileciteturn4file10L14-L25
+
+### 8.2 Cálculo de métricas
+- `ingresos = cantidad * precio_unitario`
+- `costos = cantidad * costo_unitario`
+- `margen = ingresos - costos`
+
+### 8.3 Esquema estrella (nivel detalle) – Mermaid ER
+```mermaid
+erDiagram
+    F_VENTAS_DETALLE {
+        int id_hecho PK
+        date fecha_key
+        int  id_venta
+        float cantidad
+        float ingresos
+        float costos
+        float margen
+        int id_producto FK
+        int id_cliente  FK
+        int id_tienda   FK
+        int id_canal    FK
+        int id_promocion FK
+    }
+
+    D_FECHA {
+        date fecha_key PK
+        int anio
+        int mes
+        int dia
+        int trimestre
+    }
+
+    D_PRODUCTO {
+        int id_producto PK
+        string nombre
+        string descripcion
+        int id_categoria FK
+        int id_marca     FK
+        int id_proveedor FK
+    }
+
+    D_CATEGORIA {
+        int id_categoria PK
+        string nombre_categoria
+    }
+
+    D_MARCA {
+        int id_marca PK
+        string nombre_marca
+    }
+
+    D_PROVEEDOR {
+        int id_proveedor PK
+        string nombre_proveedor
+    }
+
+    D_CLIENTE {
+        int id_cliente PK
+        string nombre
+        string genero
+        date  fecha_nacimiento
+        string ciudad
+        string nivel_socioeconomico
+    }
+
+    D_TIENDA {
+        int id_tienda PK
+        string nombre
+        string ciudad
+        string region
+        string tipo_tienda
+    }
+
+    D_CANAL {
+        int id_canal PK
+        string nombre_canal
+    }
+
+    D_PROMOCION {
+        int id_promocion PK
+        string tipo_promocion
+        float porcentaje_descuento
+        date  fecha_inicio
+        date  fecha_fin
+    }
+
+    F_VENTAS_DETALLE }o--|| D_FECHA : "tiempo"
+    F_VENTAS_DETALLE }o--|| D_PRODUCTO : "producto"
+    F_VENTAS_DETALLE }o--|| D_CLIENTE  : "cliente"
+    F_VENTAS_DETALLE }o--|| D_TIENDA   : "tienda"
+    F_VENTAS_DETALLE }o--|| D_CANAL    : "canal"
+    F_VENTAS_DETALLE }o--o{ D_PROMOCION : "promoción (opcional)"
+
+    D_PRODUCTO ||--o{ D_CATEGORIA : "pertenece a"
+    D_PRODUCTO ||--o{ D_MARCA     : "marca"
+    D_PRODUCTO ||--o{ D_PROVEEDOR : "proveedor"
+```
+
+### 8.4 (Opcional) Hecho de cabecera de venta – Mermaid ER
+```mermaid
+erDiagram
+    F_VENTAS {
+        int id_venta PK
+        date fecha_key
+        float total_venta
+        int id_cliente  FK
+        int id_tienda   FK
+        int id_canal    FK
+    }
+
+    D_FECHA {
+        date fecha_key PK
+        int anio
+        int mes
+        int dia
+        int trimestre
+    }
+
+    D_CLIENTE {
+        int id_cliente PK
+        string nombre
+        string genero
+        date  fecha_nacimiento
+        string ciudad
+        string nivel_socioeconomico
+    }
+
+    D_TIENDA {
+        int id_tienda PK
+        string nombre
+        string ciudad
+        string region
+        string tipo_tienda
+    }
+
+    D_CANAL {
+        int id_canal PK
+        string nombre_canal
+    }
+
+    F_VENTAS }o--|| D_FECHA : "tiempo"
+    F_VENTAS }o--|| D_CLIENTE  : "cliente"
+    F_VENTAS }o--|| D_TIENDA   : "tienda"
+    F_VENTAS }o--|| D_CANAL    : "canal"
+```
+
+### 8.5 Notas de modelado
+- **Promoción opcional:** cuando no hay promoción, `id_promocion` puede ser `NULL` o usar un código "sin promoción" en la dimensión.  
+- **Dimensiones conformadas:** `D_FECHA`, `D_CLIENTE`, `D_TIENDA`, `D_CANAL` se comparten entre ambos hechos (detalle y cabecera).  
+- **Cortes solicitados:**
+  - *Márgenes por región y producto:* `F_VENTAS_DETALLE.margen` + `D_TIENDA.region` + `D_PRODUCTO.nombre`.
+  - *Ventas mensual por canal:* `F_VENTAS_DETALLE.ingresos` + `D_FECHA.anio/mes` + `D_CANAL.nombre_canal`.
+  - *Promociones efectivas:* `F_VENTAS_DETALLE.cantidad/ingresos` por `D_PROMOCION.tipo_promocion`.
+  - *Tiendas bajo el promedio:* comparar `ingresos` o `margen` por `D_TIENDA.region` contra promedio nacional.
+  - *Segmentos por canal/categoría:* `F_VENTAS_DETALLE` + `D_CLIENTE.nivel_socioeconomico` + `D_CANAL` + `D_CATEGORIA`.
+
+**Soportes de clase:** elección de granularidad del proceso de negocio y desnormalización para analítica masiva (modelo dimensional, cubos). fileciteturn4file2L36-L49 fileciteturn4file10L14-L25 fileciteturn4file10L58-L71
 
 ---
 
 ## Pregunta 9 – E/R del Sistema de Control de Vuelos
 **Enunciado resumido.** Definir entidades y relaciones para **Aeropuertos, Modelos de avión (capacidad), Programas de vuelo** (número único, línea aérea, días, salida/llegada), **Vuelos** (fecha, plazas vacías, modelo) y **Escalas técnicas** (ordenadas, sin alta/baja de pasajeros). Además, indicar los cambios si en escalas **sí** pueden subir/bajar pasajeros.  
-*Referencia del enunciado:* fileciteturn4file0L23-L66 fileciteturn4file13L1-L17
+*Referencia del enunciado:* fileciteturn4file0L23-L66
 
 ### 9.1 Modelo E/R base (escala **técnica**)
 ```mermaid
@@ -199,8 +361,17 @@ erDiagram
     ESCALA   ||--o{ PASAJERO_ESCALA : "movimiento"
     PASAJERO ||--o{ PASAJERO_ESCALA : "realiza"
 ```
-**Justificación:** La escala deja de ser “técnica” y pasa a ser un **evento operacional** con cambios de ocupación; la relación `PASAJERO_ESCALA` permite granularidad por pasajero y orden de escala.  
-**Apoyos de clase:** cardinalidades y anotaciones para expresar opcionalidad/obligatoriedad. fileciteturn4file15L1-L16
+
+### 9.3 Justificación desarrollada
+En el **modelo base**, una *escala técnica* es un evento puramente **logístico** del vuelo —aterrizaje y despegue consecutivos sin cambios de pasajeros—; sirve para **trazar la ruta** y el orden de paradas. Cuando en las escalas **sí** puede haber **embarques/desembarques**, la escala deja de ser solo técnica y pasa a ser un **evento operacional** que afecta la **ocupación** y la **trazabilidad por pasajero**.
+
+**Implicaciones de modelado:**  
+1) `ESCALA` incorpora flags de operatividad (`permite_embarque`, `permite_desembarque`).  
+2) Se modela `PASAJERO` como entidad normalizada.  
+3) Se añade `PASAJERO_ESCALA` como **tabla asociativa** (muchos‑a‑muchos) para registrar el **evento granular** por pasajero y escala (`tipo_movimiento = 'sube'|'baja'`).  
+4) **Efectos analíticos:** permite calcular ocupación por tramo/escala, tráfico por aeropuerto intermedio y trazabilidad completa de viajes.
+
+Este refinamiento corresponde a un **aumento de granularidad** y a una transición desde un **modelo conceptual** hacia uno **lógico** con mayor detalle, coherente con la progresión de modelos y buenas prácticas vistas en clase (normalización para entidades y relaciones; precisión en cardinalidades). fileciteturn4file4L23-L33 fileciteturn4file4L57-L67 fileciteturn4file13L1-L17
 
 ---
 
@@ -280,5 +451,4 @@ graph TD
 
 ---
 
-> **Nota final de alineación:** Todas las respuestas siguen los principios de **Arquitectura Unificada de Datos (AUD)**, **modelamiento relacional y dimensional**, y el uso de **Mermaid** para diagramación reproducible, cumpliendo el criterio de validación solicitado.
-
+> **Nota de alineación:** Las respuestas siguen **AUD**, **modelamiento relacional y dimensional**, y emplean **Mermaid** para diagramación reproducible.
