@@ -56,51 +56,28 @@ mindmap
 
 ```mermaid
 flowchart TB
-A["Arquitectura de Informacion (AI)"] --> B["Rol y proposito"]
-A --> C["Ubicacion en AE/AS"]
-A --> D["Modelo Unificado de Datos - AUD"]
-A --> E["Modelamiento"]
-A --> F["Gobierno de datos"]
-A --> G["Acceso y exposicion"]
-A --> H["Procesos"]
-A --> I["Ejecucion y operacion"]
-A --> J["Valor y metricas"]
+n50["50"] --> n30["30"]
+n50 --> n70["70"]
 
-B --> B1["Conectar estrategia con datos"]
-B --> B2["Definir que datos, para quien y para que"]
-B --> B3["Alinear analitica y operacion"]
+n30 --> n20["20"]
+n30 --> n40["40"]
 
-C --> C1["Capa de Informacion en AE"]
-C --> C2["Integracion AI con AS y AE"]
-C --> C3["Interoperabilidad entre dominios"]
+n20 --> n15["15"]
+n20 --> n25["25"]
 
-D --> D1["Fuentes > Ingesta > Curacion > Acceso > Consumo"]
-D --> D2["Transversales: Gobierno Seguridad Metadatos Calidad Linaje"]
-D --> D3["Transiciones por valor y costo"]
+n40 --> n35["35"]
+n40 --> n45["45"]
 
-E --> E1["Relacional - ER normalizacion FKs"]
-E --> E2["Dimensional - hechos y dimensiones"]
-E --> E3["Vocabularios canonicos MDM"]
+n70 --> n60["60"]
+n70 --> n80["80"]
 
-F --> F1["Politicas y roles RACI"]
-F --> F2["Calidad catalogo linaje"]
-F --> F3["Privacidad y cumplimiento"]
+n15 --> n0["0"]
+n15 --> n7["7"]
 
-G --> G1["APIs de datos - modelos canonicos"]
-G --> G2["Capa semantica BI y autoservicio"]
-G --> G3["Datasets y features para IA/ML"]
+n0 --> n1["1"]
+n7 --> n9["9"]
+n9 --> n13["13"]
 
-H --> H1["Descubrimiento y priorizacion"]
-H --> H2["Diseno logico y fisico indices"]
-H --> H3["Estandarizacion y versionamiento"]
-
-I --> I1["Plataforma - lake warehouse lakehouse"]
-I --> I2["Pipelines batch y streaming"]
-I --> I3["Observabilidad y confiabilidad"]
-
-J --> J1["KPIs de calidad y adopcion"]
-J --> J2["Impacto en costos ingresos riesgo"]
-J --> J3["Mejora continua"]
 
 ```
 
