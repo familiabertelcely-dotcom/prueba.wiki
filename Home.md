@@ -56,51 +56,107 @@ mindmap
 
 ```mermaid
 flowchart TB
-  A[Arquitectura de Información — AI] --> B[Rol y propósito]
-  A --> C[Ubicación en AE/AS]
-  A --> D[Modelo Unificado de Datos (AUD)]
+  A[Arquitectura de Informacion (AI)]
+  A --> B[Rol y proposito]
+  A --> C[Ubicacion en AE/AS]
+  A --> D[Modelo Unificado de Datos - AUD]
   A --> E[Modelamiento]
   A --> F[Gobierno de datos]
-  A --> G[Acceso y exposición]
+  A --> G[Acceso y exposicion]
   A --> H[Procesos]
-  A --> I[Ejecución y operación]
-  A --> J[Valor y métricas]
+  A --> I[Ejecucion y operacion]
+  A --> J[Valor y metricas]
 
-  B --> B1[Conectar estrategia con datos]
-  B --> B2[Para quién/para qué — valor]
-  B --> B3[Alinear analítica y operación]
+  %% Rol y proposito
+  subgraph Rol_y_proposito
+    B1[Conectar estrategia con datos]
+    B2[Definir que datos, para quien y para que]
+    B3[Alinear analitica y operacion]
+  end
+  B --> B1
+  B --> B2
+  B --> B3
 
-  C --> C1[Capa de Información en AE]
-  C --> C2[Integración AI↔AS/AE]
-  C --> C3[Interoperabilidad]
+  %% Ubicacion en AE/AS
+  subgraph Ubicacion_en_AE_AS
+    C1[Capa de Informacion en AE]
+    C2[Integracion AI con AS y AE]
+    C3[Interoperabilidad entre dominios]
+  end
+  C --> C1
+  C --> C2
+  C --> C3
 
-  D --> D1[Fuentes → Ingesta → Curación → Acceso → Consumo]
-  D --> D2[Transversales: Gobierno/Seguridad/Metadatos/Calidad/Linaje]
-  D --> D3[Roadmap de transiciones por valor/costo]
+  %% AUD
+  subgraph AUD
+    D1[Fuentes > Ingesta > Curacion > Acceso > Consumo]
+    D2[Transversales: Gobierno Seguridad Metadatos Calidad Linaje]
+    D3[Transiciones por valor y costo]
+  end
+  D --> D1
+  D --> D2
+  D --> D3
 
-  E --> E1[Relacional (E/R, normalización, FKs)]
-  E --> E2[Dimensional (hechos/dimensiones)]
-  E --> E3[Vocabularios, canónicos, MDM]
+  %% Modelamiento
+  subgraph Modelamiento
+    E1[Relacional: ER, normalizacion, FKs]
+    E2[Dimensional: hechos y dimensiones]
+    E3[Vocabularios, canonicos, MDM]
+  end
+  E --> E1
+  E --> E2
+  E --> E3
 
-  F --> F1[Políticas y roles (RACI)]
-  F --> F2[Calidad, catálogo, linaje]
-  F --> F3[Privacidad y cumplimiento]
+  %% Gobierno
+  subgraph Gobierno
+    F1[Politicas y roles (RACI)]
+    F2[Calidad, catalogo, linaje]
+    F3[Privacidad y cumplimiento]
+  end
+  F --> F1
+  F --> F2
+  F --> F3
 
-  G --> G1[APIs de datos (modelos canónicos)]
-  G --> G2[Capa semántica BI, autoservicio]
-  G --> G3[Datasets/Features para IA/ML]
+  %% Acceso
+  subgraph Acceso
+    G1[APIs de datos (modelos canonicos)]
+    G2[Capa semantica BI y autoservicio]
+    G3[Datasets y features para IA/ML]
+  end
+  G --> G1
+  G --> G2
+  G --> G3
 
-  H --> H1[Descubrimiento y priorización]
-  H --> H2[Diseño lógico/físico, índices]
-  H --> H3[Estandarización y versionamiento]
+  %% Procesos
+  subgraph Procesos
+    H1[Descubrimiento y priorizacion]
+    H2[Diseno logico y fisico, indices]
+    H3[Estandarizacion y versionamiento]
+  end
+  H --> H1
+  H --> H2
+  H --> H3
 
-  I --> I1[Plataforma: lake/warehouse/lakehouse]
-  I --> I2[Pipelines batch/streaming]
-  I --> I3[Observabilidad y confiabilidad]
+  %% Operacion
+  subgraph Operacion
+    I1[Plataforma: lake, warehouse, lakehouse]
+    I2[Pipelines batch y streaming]
+    I3[Observabilidad y confiabilidad]
+  end
+  I --> I1
+  I --> I2
+  I --> I3
 
-  J --> J1[KPIs de calidad/adopción]
-  J --> J2[Impacto en costos/ingresos/riesgo]
-  J --> J3[Mejora continua]
+  %% Valor
+  subgraph Valor
+    J1[KPIs de calidad y adopcion]
+    J2[Impacto en costos, ingresos y riesgo]
+    J3[Mejora continua]
+  end
+  J --> J1
+  J --> J2
+  J --> J3
+
 ```
 
 ---
